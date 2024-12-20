@@ -3,7 +3,7 @@ use <threads-scad/threads.scad>
 
 /* [Display Options] */
 // Part
-Part = 0; // [0:big gear, 1:small gear, 2:coupling, 3:bushing, 4:nut, 5:bolt]
+Part = 0; // [0:big gear, 1:small gear, 2:coupling, 3:bushing, 4:nut, 5:bolt, 6:large gear]
 // Bolt Length [mm]
 Bolt_length = 25;//[5:1:100]
 
@@ -11,6 +11,7 @@ Bolt_length = 25;//[5:1:100]
 
 n1=12;
 n2=36;
+n3=n1*5;
 nominal_distance = 31;
 d_holes = 13;
 $fn=360;
@@ -107,7 +108,7 @@ module bushing(){
 };
 
 module coupling(){
-    spike_outer_diameter=22;
+    spike_outer_diameter=21;
     spike_inner_diameter = spike_outer_diameter * .5;
     width = (spike_outer_diameter-spike_inner_diameter) / 2 / cos(30);
     n=3;
@@ -150,7 +151,7 @@ module coupling(){
 }
 
 
-module cutout(n=6,cutout_diameter=18.5,spike_outer_diameter=21.5,h=20){
+module cutout(n=6,cutout_diameter=18.5,spike_outer_diameter=22,h=20){
     spike_inner_diameter = cutout_diameter * .5;
     width = (spike_outer_diameter-spike_inner_diameter) / 2 / cos(30);
     union(){
@@ -198,6 +199,29 @@ module big_gear(height=10){
         };
     };
 };
+module large_gear(height=10){
+    difference(){
+        spur_gear(n=n3,z=height,m=gear_module,$fn=2*$fn);
+        cutout();
+        for (n = [1:4]){
+            rotate([0,0,45+n*90])translate([nominal_distance/2*2^.5,0,0])cylinder(d=d_holes,h=20,center=true);
+        };
+        for (sgn = [-1,1]){
+            translate([0,sgn*nominal_distance,0])cylinder(d=d_holes,h=20,center=true);
+            for (sgn2 = [-1,1]){
+            translate([sgn2*nominal_distance,sgn*nominal_distance/2,0])cylinder(d=d_holes,h=20,center=true);
+
+            };
+        };
+        for (sgn = [-1,1]){
+            translate([sgn*nominal_distance,0,0])ThreadHole(height=height);
+            for (sgn2 = [-1,1]){
+            translate([sgn2*nominal_distance/2,sgn*nominal_distance,0])ThreadHole(height=height);
+
+            };
+        };
+    };
+};
 if (Part==0){
     big_gear();
 }else{
@@ -216,4 +240,7 @@ if (Part==4){
 if (Part==5){
 bolt(l = Bolt_length);
 }else{
-}}}}}}
+if (Part==6){
+large_gear();
+}else{
+}}}}}}}
